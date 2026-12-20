@@ -3,7 +3,6 @@ package com.junnio.search;
 //? if >=1.21.11 {
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.RandomizableContainer;
@@ -32,7 +31,7 @@ import java.util.Set;
 public final class SearchJob {
     private final ServerLevel level;
     private final BlockPos center;
-    private final int radius;
+    private final int chunkRadius;
     private final Set<Item> items;
 
     private final ArrayDeque<ChunkPos> chunks = new ArrayDeque<>();
@@ -41,23 +40,21 @@ public final class SearchJob {
     private final Map<Long, Found> found = new LinkedHashMap<>();
     private int scanned;
 
-    public SearchJob(ServerLevel level, BlockPos center, int radius, Set<Item> items) {
+    // Searches every chunk within chunkRadius chunks of center (a square, like the
+    // server's view distance), over the full height of the world.
+    public SearchJob(ServerLevel level, BlockPos center, int chunkRadius, Set<Item> items) {
         this.level = level;
         this.center = center.immutable();
-        this.radius = radius;
+        this.chunkRadius = chunkRadius;
         this.items = Set.copyOf(items);
 
-        int minX = SectionPos.blockToSectionCoord(center.getX() - radius);
-        int maxX = SectionPos.blockToSectionCoord(center.getX() + radius);
-        int minZ = SectionPos.blockToSectionCoord(center.getZ() - radius);
-        int maxZ = SectionPos.blockToSectionCoord(center.getZ() + radius);
+        ChunkPos mid = new ChunkPos(center);
         List<ChunkPos> all = new ArrayList<>();
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
+        for (int x = mid.x - chunkRadius; x <= mid.x + chunkRadius; x++) {
+            for (int z = mid.z - chunkRadius; z <= mid.z + chunkRadius; z++) {
                 all.add(new ChunkPos(x, z));
             }
         }
-        ChunkPos mid = new ChunkPos(center);
         all.sort(Comparator.comparingInt(c -> c.distanceSquared(mid)));
         chunks.addAll(all);
     }
@@ -95,16 +92,10 @@ public final class SearchJob {
         }
         for (Map.Entry<BlockPos, BlockEntity> entry : chunk.getBlockEntities().entrySet()) {
             BlockPos p = entry.getKey();
-            if (entry.getValue() instanceof Container && inRange(p)) {
+            if (entry.getValue() instanceof Container) {
                 pending.add(p);
             }
         }
-    }
-
-    private boolean inRange(BlockPos p) {
-        return Math.abs(p.getX() - center.getX()) <= radius
-                && Math.abs(p.getY() - center.getY()) <= radius
-                && Math.abs(p.getZ() - center.getZ()) <= radius;
     }
 
     private void scan(BlockPos pos) {

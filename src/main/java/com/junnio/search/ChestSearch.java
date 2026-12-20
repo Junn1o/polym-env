@@ -53,7 +53,9 @@ public final class ChestSearch {
         }
         lastSearch.put(id, now);
         // a new search replaces one that is still running
-        running.put(id, new Running(player, new SearchJob(player.level(), player.blockPosition(), SearchConstants.RADIUS, items)));
+        int viewDistance = player.level().getServer().getPlayerList().getViewDistance();
+        int chunkRadius = viewDistance > 0 ? viewDistance : SearchConstants.DEFAULT_CHUNK_RADIUS;
+        running.put(id, new Running(player, new SearchJob(player.level(), player.blockPosition(), chunkRadius, items)));
         ServerPlayNetworking.send(player, SearchResultPayload.started());
     }
 

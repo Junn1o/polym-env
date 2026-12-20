@@ -2,7 +2,7 @@
   "polym-env.search.button": "Search chests",
   "polym-env.search.button.tooltip": "Search chests nearby for an item",
   "polym-env.search.title": "Search chests",
-  "polym-env.search.radius": "%s blocks",
+  "polym-env.search.radius": "Loaded area",
   "polym-env.search.box": "Item name",
   "polym-env.search.box.hint": "Item name...",
   "polym-env.search.help": "Click an item, or press Enter to search all shown",

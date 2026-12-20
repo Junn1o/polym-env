@@ -146,7 +146,7 @@ public class PolymenvGameTest {
         loot.setLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON);
 
         com.junnio.search.SearchJob job = new com.junnio.search.SearchJob(helper.getLevel(),
-                helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)), 4,
+                helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)), 1,
                 java.util.Set.of(net.minecraft.world.item.Items.DIAMOND));
         int steps = 0;
         while (!job.step(System.nanoTime() + 1_000_000L)) {

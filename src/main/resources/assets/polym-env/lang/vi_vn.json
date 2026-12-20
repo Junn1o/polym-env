@@ -2,7 +2,7 @@
   "polym-env.search.button": "Tìm đồ trong rương",
   "polym-env.search.button.tooltip": "Tìm một món đồ trong các rương xung quanh",
   "polym-env.search.title": "Tìm đồ trong rương",
-  "polym-env.search.radius": "%s block",
+  "polym-env.search.radius": "Vùng đã tải",
   "polym-env.search.box": "Tên món đồ",
   "polym-env.search.box.hint": "Gõ tên món đồ...",
   "polym-env.search.help": "Bấm vào một món, hoặc Enter để tìm mọi món đang hiện",

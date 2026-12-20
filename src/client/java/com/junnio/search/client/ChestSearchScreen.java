@@ -153,7 +153,7 @@ public final class ChestSearchScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         super.render(g, mouseX, mouseY, delta);
         g.drawString(font, title, left + PAD, top + 6, C_TEXT, false);
-        Component radius = Component.translatable("polym-env.search.radius", SearchConstants.RADIUS);
+        Component radius = Component.translatable("polym-env.search.radius");
         g.drawString(font, radius, left + PANEL_W - PAD - font.width(radius), top + 6, C_DIM, false);
 
         renderGrid(g, mouseX, mouseY);
