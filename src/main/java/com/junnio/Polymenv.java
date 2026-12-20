@@ -12,5 +12,8 @@ public class Polymenv implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		LOGGER.info("Hello Fabric world!");
+		//? if >=1.21.11 {
+		com.junnio.search.ChestSearch.init();
+		//?}
 	}
 }
