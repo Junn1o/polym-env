@@ -16,10 +16,12 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"com.junnio.Polymenv"
+			"com.junnio.Polymenv",
+			"com.junnio.villager.VillagerHelperEntry"
 		],
 		"client": [
-			"com.junnio.PolymenvClient"
+			"com.junnio.PolymenvClient",
+			"com.junnio.villager.client.VillagerHelperClientEntry"
 		]
 	},
 	"mixins": [
