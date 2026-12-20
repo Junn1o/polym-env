@@ -105,6 +105,68 @@ public class PolymenvGameTest {
         helper.succeed();
     }
 
+    //? if >=1.21.11 {
+    @GameTest
+    public void chestSearchFindsItems(GameTestHelper helper) {
+        // single chest: 5 diamonds directly + 7 inside a shulker box
+        net.minecraft.core.BlockPos single = new net.minecraft.core.BlockPos(0, 1, 0);
+        helper.setBlock(single, net.minecraft.world.level.block.Blocks.CHEST);
+        net.minecraft.world.Container chest = (net.minecraft.world.Container) helper.getBlockEntity(single, net.minecraft.world.level.block.entity.BlockEntity.class);
+        chest.setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 5));
+        net.minecraft.world.item.ItemStack shulker = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHULKER_BOX);
+        shulker.set(net.minecraft.core.component.DataComponents.CONTAINER,
+                net.minecraft.world.item.component.ItemContainerContents.fromItems(java.util.List.of(
+                        new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 7))));
+        chest.setItem(1, shulker);
+
+        // double chest: 2 + 3 diamonds, reported once
+        net.minecraft.world.level.block.state.BlockState leftState = net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.ChestBlock.FACING, net.minecraft.core.Direction.NORTH)
+                .setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.LEFT);
+        net.minecraft.core.BlockPos leftPos = new net.minecraft.core.BlockPos(0, 1, 2);
+        net.minecraft.core.BlockPos rightPos = leftPos.relative(net.minecraft.world.level.block.ChestBlock.getConnectedDirection(leftState));
+        helper.setBlock(leftPos, leftState);
+        helper.setBlock(rightPos, leftState.setValue(net.minecraft.world.level.block.ChestBlock.TYPE, net.minecraft.world.level.block.state.properties.ChestType.RIGHT));
+        ((net.minecraft.world.Container) helper.getBlockEntity(leftPos, net.minecraft.world.level.block.entity.BlockEntity.class))
+                .setItem(3, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 2));
+        ((net.minecraft.world.Container) helper.getBlockEntity(rightPos, net.minecraft.world.level.block.entity.BlockEntity.class))
+                .setItem(4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+
+        // barrel with other items: not reported
+        net.minecraft.core.BlockPos barrel = new net.minecraft.core.BlockPos(2, 1, 0);
+        helper.setBlock(barrel, net.minecraft.world.level.block.Blocks.BARREL);
+        ((net.minecraft.world.Container) helper.getBlockEntity(barrel, net.minecraft.world.level.block.entity.BlockEntity.class))
+                .setItem(0, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIRT, 64));
+
+        // unopened loot chest: skipped and its loot must not be rolled
+        net.minecraft.core.BlockPos lootPos = new net.minecraft.core.BlockPos(2, 1, 2);
+        helper.setBlock(lootPos, net.minecraft.world.level.block.Blocks.CHEST);
+        net.minecraft.world.RandomizableContainer loot = (net.minecraft.world.RandomizableContainer)
+                helper.getBlockEntity(lootPos, net.minecraft.world.level.block.entity.BlockEntity.class);
+        loot.setLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON);
+
+        com.junnio.search.SearchJob job = new com.junnio.search.SearchJob(helper.getLevel(),
+                helper.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1)), 1,
+                java.util.Set.of(net.minecraft.world.item.Items.DIAMOND));
+        int steps = 0;
+        while (!job.step(System.nanoTime() + 1_000_000L)) {
+            check(++steps < 10_000, "search did not finish");
+        }
+        java.util.List<com.junnio.search.SearchHit> hits = job.hits();
+        check(hits.size() == 2, "expected 2 hits, got " + hits);
+        com.junnio.search.SearchHit singleHit = hits.stream().filter(h -> h.pos().equals(helper.absolutePos(single))).findFirst()
+                .orElseThrow(() -> new IllegalStateException("single chest not found in " + hits));
+        check(singleHit.count() == 5 && singleHit.nested() == 7, "single chest counts wrong: " + singleHit);
+        check(singleHit.other().isEmpty(), "single chest should have no second half");
+        com.junnio.search.SearchHit doubleHit = hits.stream().filter(h -> h.other().isPresent()).findFirst()
+                .orElseThrow(() -> new IllegalStateException("double chest not found in " + hits));
+        check(doubleHit.count() == 5, "double chest should count both halves: " + doubleHit);
+        check(loot.getLootTable() != null, "search must not roll the loot of an unopened chest");
+        check(job.scanned() == 4, "expected 4 containers checked (loot chest skipped), got " + job.scanned());
+        helper.succeed();
+    }
+    //?}
+
     private static ServerPlayer survivalPlayer(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
