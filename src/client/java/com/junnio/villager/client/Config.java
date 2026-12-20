@@ -28,6 +28,8 @@ public final class Config {
     public int opacityLevel = 0;
     /** Replant crops after harvesting (off by default: some servers forbid it). */
     public boolean autoReplant = false;
+    /** Only show the villager HUD panel while Shift is held. */
+    public boolean hudRequireShift = true;
 
     public static final float[] OPACITY = {1.0f, 0.75f, 0.5f, 0.25f};
 

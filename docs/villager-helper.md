@@ -7,6 +7,7 @@ Mở menu: `/vh menu`. Mặc định không gán phím nào; ai cần thì gán 
 ## Chỉ cần client
 - Bảng phân tích giá khi trade (giá gốc → giá thật, cầu, uy tín, Hero of the Village, khóa trade, restock).
 - Lưu trade theo server/world, HUD khi nhìn dân làng, `/vh find`.
+- HUD mặc định chỉ hiện khi **nhìn vào dân làng và giữ Shift**. Tắt chế độ này trong `/vh menu` → Cài đặt, hoặc gõ `/vh shift`.
 - Wishlist reroll thủ thư, theo dõi chữa zombie, quét làng (`/vh scan`), nhớ giường khi thấy dân làng ngủ.
 - Mô phỏng đường dân làng tới giường (`/vh path`) bằng bộ tìm đường của game.
 - Tự trồng lại sau khi gặt (`/vh replant`, mặc định tắt).

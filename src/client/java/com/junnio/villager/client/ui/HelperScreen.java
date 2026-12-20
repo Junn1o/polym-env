@@ -756,6 +756,10 @@ public class HelperScreen extends Screen {
         out.add(toggleCard(Items.SPYGLASS, t("HUD khi nhìn vào dân làng", "HUD when looking at villagers"),
                 t("Hiện nghề, cấp, giường và trade đã lưu.", "Shows profession, level, bed and saved trades."),
                 cfg.hudEnabled, () -> cfg.hudEnabled = !cfg.hudEnabled));
+        out.add(toggleCard(Items.LEATHER_BOOTS, t("Chỉ hiện HUD khi giữ Shift", "Show HUD only while holding Shift"),
+                t("Nhìn vào dân làng rồi giữ Shift mới hiện bảng thông tin. Lệnh: /vh shift",
+                        "Look at a villager and hold Shift to show the panel. /vh shift"),
+                cfg.hudRequireShift, () -> cfg.hudRequireShift = !cfg.hudRequireShift));
         out.add(toggleCard(Items.EMERALD, t("Bảng phân tích giá khi trade", "Price panel on the trade screen"),
                 t("Giá gốc → giá thật, cầu, uy tín, hero.", "Base → final price, demand, reputation, hero."),
                 cfg.tradeOverlayEnabled, () -> cfg.tradeOverlayEnabled = !cfg.tradeOverlayEnabled));

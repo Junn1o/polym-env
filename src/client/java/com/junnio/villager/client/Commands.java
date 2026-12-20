@@ -42,6 +42,7 @@ public final class Commands {
                 .then(literal("list").executes(Commands::list))
                 .then(literal("scan").executes(c -> { VillageScanner.scanAndReport(Minecraft.getInstance()); return 1; }))
                 .then(literal("hud").executes(c -> toggle(c, "hud")))
+                .then(literal("shift").executes(c -> toggle(c, "shift")))
                 .then(literal("overlay").executes(c -> toggle(c, "overlay")))
                 .then(literal("cure").executes(c -> toggle(c, "cure")))
                 .then(literal("path")
@@ -89,6 +90,7 @@ public final class Commands {
         boolean v;
         switch (what) {
             case "hud" -> v = cfg.hudEnabled = !cfg.hudEnabled;
+            case "shift" -> v = cfg.hudRequireShift = !cfg.hudRequireShift;
             case "overlay" -> v = cfg.tradeOverlayEnabled = !cfg.tradeOverlayEnabled;
             case "replant" -> v = cfg.autoReplant = !cfg.autoReplant;
             default -> v = cfg.cureTrackerEnabled = !cfg.cureTrackerEnabled;

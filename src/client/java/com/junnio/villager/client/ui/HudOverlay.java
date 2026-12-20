@@ -37,6 +37,7 @@ public final class HudOverlay {
     private static void renderCrosshairInfo(GuiGraphics g, Minecraft mc) {
         Entity e = mc.crosshairPickEntity;
         if (e == null) return;
+        if (Config.get().hudRequireShift && !mc.hasShiftDown()) return;
         List<Component> lines = new ArrayList<>();
         if (e instanceof Villager v) {
             MutableComponent head = TradeCapture.professionName(v).copy().withStyle(ChatFormatting.GOLD);
