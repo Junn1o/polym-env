@@ -2,7 +2,7 @@
 # On master, a new mod_version in gradle.properties is released automatically as a
 # GitHub release with one jar per Minecraft version.
 #
-# Runner choice: pushes by the repo owner run on the self-hosted runner when it is
+# Runner choice: pushes (owner or collaborators with write access) run on the self-hosted runner when it is
 # online, everything else (pull requests, forks, runner offline) runs on GitHub.
 # The online check needs the repository secret RUNNER_STATUS_TOKEN: a fine-grained
 # token with "Administration: Read" on this repository.
@@ -34,13 +34,14 @@ jobs:
         id: pick
         env:
           TOKEN: ${{ secrets.RUNNER_STATUS_TOKEN }}
-          TRUSTED: ${{ github.event_name == 'push' && github.actor == github.repository_owner }}
+          # only users with write access can push here; fork pushes run in the fork without this repo's secrets
+          TRUSTED: ${{ github.event_name == 'push' }}
           SELF_HOSTED_RUNNER: polym-env
         run: |
           runner='"ubuntu-24.04"'
           echo "event=${{ github.event_name }} actor=${{ github.actor }} owner=${{ github.repository_owner }} trusted=$TRUSTED"
           if [ "$TRUSTED" != "true" ]; then
-            echo "Not a push by the owner, using GitHub runner"
+            echo "Not a push to this repo, using GitHub runner"
           elif [ -z "$TOKEN" ]; then
             echo "RUNNER_STATUS_TOKEN is empty (must be a repository secret), using GitHub runner"
           else
